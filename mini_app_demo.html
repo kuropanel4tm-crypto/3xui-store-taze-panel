@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ultimate Telegram VPN Mini App</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #000000;
+            --surface: #1c1c1e;
+            --surface-2: #2c2c2e;
+            --text-main: #ffffff;
+            --text-sec: #8e8e93;
+            --accent: #0a84ff;
+            --accent-glow: rgba(10, 132, 255, 0.3);
+            --purple: #bf5af2;
+            --green: #32d74b;
+            --red: #ff453a;
+        }
+
+        body { 
+            margin: 0; background: #e5e5ea; 
+            display: flex; justify-content: center; align-items: center; 
+            min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: var(--text-main);
+        }
+
+        /* Phone Frame */
+        .phone {
+            width: 390px; height: 844px;
+            background: var(--bg-color);
+            border-radius: 45px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.4);
+            position: relative; overflow: hidden;
+            border: 12px solid #1c1c1e;
+            display: flex; flex-direction: column;
+        }
+
+        /* Top Notch */
+        .notch {
+            position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+            width: 150px; height: 30px;
+            background: #1c1c1e;
+            border-bottom-left-radius: 20px; border-bottom-right-radius: 20px;
+            z-index: 100;
+        }
+
+        /* Top Header Area (Telegram Style) */
+        .tg-header {
+            padding: 45px 20px 10px;
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(28, 28, 30, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            z-index: 90;
+        }
+        .tg-header .cancel { color: var(--accent); font-size: 16px; cursor: pointer; }
+        .tg-header .title { font-weight: 600; font-size: 17px; }
+        .tg-header .menu { color: var(--accent); font-size: 20px; }
+
+        /* Main Content Area */
+        .content {
+            flex: 1; overflow-y: auto; padding: 20px 20px 100px;
+            background: radial-gradient(circle at top, rgba(10,132,255,0.1) 0%, transparent 50%);
+        }
+
+        /* Tabs */
+        .tab-content { display: none; animation: fadeIn 0.3s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ================= HOME TAB (ACTIVE VPN) ================= */
+        .status-container { text-align: center; margin-bottom: 30px; margin-top: 10px;}
+        .status-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(50,215,75,0.15); color: var(--green); padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; margin-bottom: 15px; border: 1px solid rgba(50,215,75,0.3);}
+        .status-badge .dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; box-shadow: 0 0 10px var(--green); animation: blink 2s infinite; }
+        @keyframes blink { 0% {opacity:0.5;} 50% {opacity:1;} 100% {opacity:0.5;} }
+        
+        /* Circular Progress Chart */
+        .chart-circle {
+            width: 200px; height: 200px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            background: conic-gradient(var(--accent) 0% 65%, var(--surface-2) 65% 100%);
+            display: flex; align-items: center; justify-content: center;
+            position: relative;
+            box-shadow: 0 0 30px var(--accent-glow);
+        }
+        .chart-circle::before {
+            content: ''; position: absolute; width: 170px; height: 170px;
+            background: var(--bg-color); border-radius: 50%;
+        }
+        .chart-inner { position: relative; z-index: 10; text-align: center; }
+        .chart-inner h2 { margin: 0; font-size: 36px; font-weight: 800; }
+        .chart-inner p { margin: 0; color: var(--text-sec); font-size: 13px; font-weight: 500; }
+
+        /* Detail Cards */
+        .glass-card {
+            background: rgba(28, 28, 30, 0.6); backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.08); border-radius: 20px;
+            padding: 20px; margin-bottom: 15px;
+        }
+        .server-info { display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px;}
+        .server-info .left { display: flex; align-items: center; gap: 12px; }
+        .flag { font-size: 24px; }
+        .s-name { font-weight: 600; font-size: 16px; margin: 0; }
+        .s-ip { color: var(--text-sec); font-size: 12px; margin: 0; font-family: monospace; }
+        .ping { color: var(--green); font-size: 12px; font-weight: bold; background: rgba(50,215,75,0.1); padding: 4px 8px; border-radius: 10px; }
+
+        .btn-main {
+            width: 100%; background: var(--accent); color: white;
+            border: none; padding: 16px; border-radius: 16px;
+            font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 10px;
+            cursor: pointer; transition: transform 0.1s;
+        }
+        .btn-main:active { transform: scale(0.98); }
+        .btn-outline {
+            width: 100%; background: transparent; color: var(--accent);
+            border: 1px solid var(--accent); padding: 16px; border-radius: 16px;
+            font-size: 16px; font-weight: 600; margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+
+        /* ================= STORE TAB ================= */
+        .balance-card {
+            background: linear-gradient(135deg, #1c1c1e, #2c2c2e);
+            border-radius: 20px; padding: 20px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .b-amount { font-size: 28px; font-weight: 800; margin: 0; }
+        .b-label { color: var(--text-sec); font-size: 13px; margin: 0 0 5px 0; }
+        .btn-topup { background: white; color: black; border: none; padding: 8px 16px; border-radius: 20px; font-weight: 600; font-size: 14px; }
+
+        .section-title { font-size: 18px; font-weight: 700; margin-bottom: 15px; }
+
+        .plan-card {
+            background: rgba(28,28,30,0.5); border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 20px; padding: 15px; margin-bottom: 15px; display: flex; align-items: center; justify-content: space-between;
+        }
+        .plan-card.premium { border-color: var(--purple); background: radial-gradient(circle at right, rgba(191,90,242,0.1), transparent); }
+        .p-info h4 { margin: 0 0 4px 0; font-size: 16px; }
+        .p-info p { margin: 0; color: var(--text-sec); font-size: 13px; }
+        .p-price { font-size: 18px; font-weight: bold; color: var(--accent); }
+        .premium .p-price { color: var(--purple); }
+
+        /* ================= PROFILE TAB ================= */
+        .profile-header { text-align: center; margin-bottom: 30px; }
+        .p-avatar { width: 80px; height: 80px; background: linear-gradient(135deg, var(--accent), var(--purple)); border-radius: 40px; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: bold; }
+        .list-menu { background: var(--surface); border-radius: 20px; overflow: hidden; }
+        .list-item { padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--surface-2); font-size: 16px; font-weight: 500; }
+        .list-item:last-child { border-bottom: none; }
+        .list-item i.icon-l { width: 24px; color: var(--accent); }
+        .list-item i.icon-r { color: var(--text-sec); font-size: 14px; }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: absolute; bottom: 0; left: 0; right: 0;
+            height: 85px;
+            background: rgba(28, 28, 30, 0.85);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255,255,255,0.05);
+            display: flex; justify-content: space-around; align-items: center;
+            padding: 0 10px 15px; z-index: 100;
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            color: var(--text-sec); font-size: 11px; font-weight: 500; cursor: pointer;
+            width: 60px;
+        }
+        .nav-item.active { color: var(--accent); }
+        .nav-item i { font-size: 22px; margin-bottom: 2px;}
+
+    </style>
+</head>
+<body>
+    <div class="phone">
+        <div class="notch"></div>
+        
+        <div class="tg-header">
+            <div class="cancel">Cancel</div>
+            <div class="title">Store</div>
+            <div class="menu"><i class="fas fa-ellipsis-h"></i></div>
+        </div>
+        
+        <div class="content">
+            <!-- HOME TAB -->
+            <div id="tab-home" class="tab-content active">
+                <div class="status-container">
+                    <div class="status-badge"><div class="dot"></div> ONLINE</div>
+                    
+                    <div class="chart-circle">
+                        <div class="chart-inner">
+                            <h2>65<span style="font-size:16px;">GB</span></h2>
+                            <p>of 100GB Used</p>
+                        </div>
+                    </div>
+                    <p style="color: var(--text-sec); font-size: 14px; font-weight: 500;">Renews in 14 Days</p>
+                </div>
+
+                <div class="glass-card">
+                    <div class="server-info">
+                        <div class="left">
+                            <div class="flag">🇩🇪</div>
+                            <div>
+                                <h3 class="s-name">Frankfurt Premium</h3>
+                                <p class="s-ip">142.25.10.x • VLESS</p>
+                            </div>
+                        </div>
+                        <div class="ping">32 ms</div>
+                    </div>
+                    <button class="btn-main"><i class="fas fa-link"></i> Copy Subscription</button>
+                    <button class="btn-outline"><i class="fas fa-qrcode"></i> Show QR Code</button>
+                </div>
+            </div>
+
+            <!-- STORE TAB -->
+            <div id="tab-store" class="tab-content">
+                <div class="balance-card">
+                    <div>
+                        <p class="b-label">Current Balance</p>
+                        <h2 class="b-amount">1,500 ₽</h2>
+                    </div>
+                    <button class="btn-topup">Top Up</button>
+                </div>
+
+                <h3 class="section-title">Buy Subscription</h3>
+                
+                <div class="plan-card">
+                    <div class="p-info">
+                        <h4>1 Month Basic</h4>
+                        <p>100GB Traffic • 1 Device</p>
+                    </div>
+                    <div class="p-price">150₽</div>
+                </div>
+
+                <div class="plan-card premium">
+                    <div class="p-info">
+                        <h4>3 Months Pro <i class="fas fa-star" style="color:var(--purple); font-size:12px;"></i></h4>
+                        <p>Unlimited Traffic • 3 Devices</p>
+                    </div>
+                    <div class="p-price">400₽</div>
+                </div>
+                
+                <div class="plan-card">
+                    <div class="p-info">
+                        <h4>12 Months Ultra</h4>
+                        <p>Unlimited Traffic • 5 Devices</p>
+                    </div>
+                    <div class="p-price">1200₽</div>
+                </div>
+            </div>
+
+            <!-- PROFILE TAB -->
+            <div id="tab-profile" class="tab-content">
+                <div class="profile-header">
+                    <div class="p-avatar">N</div>
+                    <h2 style="margin:0 0 5px; font-size:20px;">Nuraly</h2>
+                    <p style="margin:0; color:var(--text-sec); font-size:14px;">ID: 6927629127</p>
+                </div>
+
+                <div class="list-menu">
+                    <div class="list-item">
+                        <div><i class="fas fa-history icon-l"></i> Payment History</div>
+                        <i class="fas fa-chevron-right icon-r"></i>
+                    </div>
+                    <div class="list-item">
+                        <div><i class="fas fa-globe icon-l"></i> Language</div>
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <span style="color:var(--text-sec); font-size:14px;">English</span>
+                            <i class="fas fa-chevron-right icon-r"></i>
+                        </div>
+                    </div>
+                    <div class="list-item">
+                        <div><i class="fas fa-headset icon-l"></i> Support</div>
+                        <i class="fas fa-chevron-right icon-r"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="switchTab('home', this)">
+                <i class="fas fa-shield-alt"></i>
+                <span>VPN</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('store', this)">
+                <i class="fas fa-shopping-cart"></i>
+                <span>Store</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('profile', this)">
+                <i class="fas fa-user"></i>
+                <span>Profile</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabId, el) {
+            // Remove active class from all tabs and nav items
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            
+            // Add active class to selected
+            document.getElementById('tab-' + tabId).classList.add('active');
+            el.classList.add('active');
+        }
+    </script>
+</body>
+</html>
